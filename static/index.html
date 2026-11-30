@@ -13,6 +13,9 @@
     --shadow:0 4px 20px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04);
     /* 三网 5 档（Komari Glassmorphism 口径）：延迟 ≤60/100/160/200，丢包 ≤1/3/6/9% */
     --t1:#059669; --t2:#22c55e; --t3:#a3e635; --t4:#facc15; --t5:#f43f5e;
+    /* 卡片铭牌（纯色金属 + 蚀刻字）：牌面底色 / 蚀刻墨色 / 高光与暗边 */
+    --plate:#b7c1cc; --plate-ink:#1b2129; --plate-lit:rgba(255,255,255,.30);
+    --plate-dim:rgba(0,0,0,.20); --plate-ring:rgba(0,0,0,.10);
   }
   /* 白天模式：柔和纸张灰蓝 —— 底色/卡片都不走纯白，整体亮度降一档（4K 屏久看不刺眼） */
   body[data-theme="light"]{
@@ -21,6 +24,9 @@
     --track:rgba(15,23,42,.13); --hover:rgba(15,23,42,.065);
     --shadow:0 6px 18px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.45);
     --t1:#047857; --t2:#16a34a; --t3:#65a30d; --t4:#ca8a04; --t5:#e11d48;
+    /* 亮色主题：牌面压暗一档，避免银牌贴在浅灰卡片上发飘 */
+    --plate:#aeb8c3; --plate-ink:#141a21; --plate-lit:rgba(255,255,255,.55);
+    --plate-dim:rgba(0,0,0,.26); --plate-ring:rgba(0,0,0,.14);
     /* 光晕减半：原来的 16% / 10% 在浅底上等于给整页加了一层高光 */
     background:
       radial-gradient(900px 500px at 8% -10%, rgba(61,139,253,.04), transparent 60%),
@@ -79,14 +85,31 @@
   .ico svg{width:22px;height:22px;display:block}
   .ico.os{color:var(--text);opacity:.8}
   .ico.os:hover{opacity:1}
-  .tag.ctag{font-variant-numeric:tabular-nums;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tags{display:flex;align-items:center;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
-  .tag{font-size:11px;padding:1.5px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
-  .tag.v4{color:#60a5fa;border-color:rgba(96,165,250,.45)}
-  .tag.v6{color:#a78bfa;border-color:rgba(167,139,250,.45)}
-  .tag.os{color:var(--text);border-color:var(--border);opacity:.9}
-  .tag.on{color:var(--ok);border-color:rgba(52,211,153,.45)}
-  .tag.off{color:var(--bad);border-color:rgba(248,113,113,.45)}
+  /* 铭牌：纯色金属底 + 蚀刻字（无渐变、无竖纹）。金属感只靠 1px 高光边/暗底边 + 内凹细框 */
+  .tag{
+    display:inline-flex;align-items:center;height:21px;padding:0 9px;border-radius:2px;
+    font-size:10.5px;font-weight:600;letter-spacing:.55px;white-space:nowrap;
+    color:var(--plate-ink);background:var(--plate);
+    text-shadow:0 1px 0 rgba(255,255,255,.55);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 0 0 1px var(--plate-ring), inset 0 1px 0 var(--plate-lit),
+      inset 0 -1px 0 var(--plate-dim), 0 1px 2px rgba(0,0,0,.55);
+    font-variant-numeric:tabular-nums;
+  }
+  .tag.v4{background:#4b84c4;color:#06172a;text-shadow:0 1px 0 rgba(255,255,255,.42)}
+  .tag.v6{background:#8073bd;color:#100c24;text-shadow:0 1px 0 rgba(255,255,255,.42)}
+  .tag.os{opacity:.92}
+  .tag.on{background:#2f9c73;color:#05170e;text-shadow:0 1px 0 rgba(255,255,255,.40)}
+  .tag.off{background:#9b6259;color:#1a0a08;text-shadow:0 1px 0 rgba(255,255,255,.34)}
+  /* 自定义标签：染料色来自后台（内联 --c），牌面用它与银色兑出金属色 */
+  .tag.ctag{background:var(--plate);background:color-mix(in srgb,var(--c,#b7c1cc) 72%,#b7c1cc);
+    color:#1a2028;text-shadow:0 1px 0 rgba(255,255,255,.55);
+    max-width:120px;overflow:hidden;text-overflow:ellipsis}
+  .tag.ctag.dark{background:color-mix(in srgb,var(--c,#1e3a8a) 82%,#0d1218);color:#eef3f8;
+    text-shadow:0 1px 0 rgba(0,0,0,.5);border-color:rgba(255,255,255,.14);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.20),
+      inset 0 -1px 0 rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.55)}
   .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
   .cell .k{color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;gap:8px}
   .cell .v{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px}
@@ -522,8 +545,8 @@ function card(n) {
     </div>
     <div class="tags">
       ${nodeGroups(n).slice(0, 3).map(g => `<span class="tag">${esc(g)}</span>`).join("")}
-      ${(n.tags || []).map(t => `<span class="tag ctag" title="${esc(t.t)}"
-        style="color:${safeColor(t.c)};border-color:${safeColor(t.c)}55;background:${safeColor(t.c)}1f">${esc(t.t)}</span>`).join("")}
+      ${(n.tags || []).map(t => `<span class="tag ctag${isDarkColor(t.c) ? " dark" : ""}" title="${esc(t.t)}"
+        style="--c:${safeColor(t.c)}">${esc(t.t)}</span>`).join("")}
       <span class="tag ${fam}">${fam.toUpperCase()}</span>
       <span class="tag ${n.online ? "on" : "off"}" style="margin-left:auto">${n.online ? "在线" : "离线 · " + ago(n.last_seen)}</span>
     </div>
@@ -590,6 +613,13 @@ function writeFilterToUrl() {
   history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
 }
 const safeColor = c => /^#[0-9a-fA-F]{3,6}$/.test(String(c || "")) ? c : "#fbbf24";
+/* 深色染料在金属牌上要切成浅刻字，否则黑字压黑牌 */
+const isDarkColor = c => {
+  const h = safeColor(c).slice(1);
+  const s = h.length === 3 ? h.split("").map(x => x + x).join("") : h.padEnd(6, "0").slice(0, 6);
+  const n = parseInt(s, 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) < 120;
+};
 const nodeGroups = n => (n.groups && n.groups.length) ? n.groups : (n.group ? [n.group] : []);
 function visibleNodes() {
   return (NODES || []).filter(n => {
