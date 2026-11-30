@@ -88,7 +88,7 @@
   .tags{display:flex;align-items:center;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
   /* 铭牌：纯色金属底 + 蚀刻字（无渐变、无竖纹）。金属感只靠 1px 高光边/暗底边 + 内凹细框 */
   .tag{
-    display:inline-flex;align-items:center;height:21px;padding:0 9px;border-radius:2px;
+    display:inline-flex;align-items:center;height:22px;padding:2px 9px 0;border-radius:2px;
     font-size:10.5px;font-weight:600;letter-spacing:.55px;white-space:nowrap;
     color:var(--plate-ink);background:var(--plate);
     text-shadow:0 1px 0 rgba(255,255,255,.55);
@@ -103,7 +103,7 @@
   .tag.on{background:#2f9c73;color:#05170e;text-shadow:0 1px 0 rgba(255,255,255,.40)}
   .tag.off{background:#9b6259;color:#1a0a08;text-shadow:0 1px 0 rgba(255,255,255,.34)}
   /* 自定义标签：染料色来自后台（内联 --c），牌面用它与银色兑出金属色 */
-  .tag.ctag{background:var(--plate);background:color-mix(in srgb,var(--c,#b7c1cc) 72%,#b7c1cc);
+  .tag.ctag{background:var(--plate);background:color-mix(in srgb,var(--c,#b7c1cc) 72%,var(--plate));
     color:#1a2028;text-shadow:0 1px 0 rgba(255,255,255,.55);
     max-width:120px;overflow:hidden;text-overflow:ellipsis}
   .tag.ctag.dark{background:color-mix(in srgb,var(--c,#1e3a8a) 82%,#0d1218);color:#eef3f8;
@@ -547,7 +547,7 @@ function card(n) {
       ${nodeGroups(n).slice(0, 3).map(g => `<span class="tag">${esc(g)}</span>`).join("")}
       ${(n.tags || []).map(t => `<span class="tag ctag${isDarkColor(t.c) ? " dark" : ""}" title="${esc(t.t)}"
         style="--c:${safeColor(t.c)}">${esc(t.t)}</span>`).join("")}
-      <span class="tag ${fam}">${fam.toUpperCase()}</span>
+      <span class="tag ${fam}">${fam === "v6" ? "IPv6" : "IPv4"}</span>
       <span class="tag ${n.online ? "on" : "off"}" style="margin-left:auto">${n.online ? "在线" : "离线 · " + ago(n.last_seen)}</span>
     </div>
     <div class="grid4">
