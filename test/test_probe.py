@@ -296,11 +296,20 @@ class TestStaticPage(unittest.TestCase):
 
     def test_strip_styles_present(self):
         self.assertIn(".strip{display:block", self.src)
-        self.assertIn(".strip rect.live", self.src)
+        self.assertIn(".strip path.live", self.src)
         # 详情页返回后必须重排小方块：列表隐藏时量不到宽度，不重排就永久空白
         self.assertIn("STRIPS_DIRTY", self.src)
         self.assertIn("relayoutStrips();", self.src)
         self.assertNotIn(".cells{display:flex", self.src)   # 旧的 flex 格子实现已废弃
+
+    def test_strip_cells_are_bulged_squares(self):
+        """格子是「外凸弧边方格」：超椭圆 path + 抗锯齿；不能再退回直角 rect（用户嫌红绿视觉一大一小）"""
+        self.assertIn("CELL_SQUIRCLE", self.src)
+        self.assertIn("function cellPath(", self.src)
+        self.assertIn('shape-rendering", "geometricPrecision', self.src)
+        # crispEdges 会把弧线切成阶梯；rect 是旧的直角实现
+        self.assertNotIn('"crispEdges"', self.src)
+        self.assertNotIn("<rect x=", self.src)
 
     def test_favicon_declared(self):
         """两个页面都要声明 favicon，且图标文件真的在 static/ 里（只写 <link> 会 404 变空白）"""
