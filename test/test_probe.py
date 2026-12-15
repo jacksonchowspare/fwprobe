@@ -310,6 +310,7 @@ class TestStaticPage(unittest.TestCase):
         self.assertIn('shape-rendering", "geometricPrecision', self.src)
         self.assertIn("--cell-edge", self.src)          # C 方案：压亮色膨胀的细暗描边
         self.assertIn(".strip path{stroke:var(--cell-edge)", self.src)
+        self.assertIn("--cell-sw", self.src)          # 描边粗细 2 CSS px，由 JS 按 dpr 折算
         self.assertNotIn("CELL_SQUIRCLE", self.src)
         # crispEdges 会把圆角切成阶梯；rect 是旧的直角实现
         self.assertNotIn('"crispEdges"', self.src)

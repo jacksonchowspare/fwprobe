@@ -151,8 +151,8 @@
   .trow-h .u{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:2px;font-style:normal}
   .tstrips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:end}
   .strip{display:block;width:100%;height:16px;overflow:visible;margin:0}
-  /* 每个格子 1 设备像素的暗描边（viewBox 与设备像素 1:1）：视觉上把亮色格子收一圈，红/绿/黄看着一样大 */
-  .strip path{stroke:var(--cell-edge);stroke-width:1}
+  /* 每格暗描边（宽度由 JS 按 2 CSS px 折算成设备像素写进 --cell-sw）：视觉上把亮色格子收一圈，红/绿/黄看着一样大 */
+  .strip path{stroke:var(--cell-edge);stroke-width:var(--cell-sw,1)}
   /* 最右一格「正在监测」：只做透明度呼吸，不改描边/亮度——
      之前加了 filter 和白色描边，会让这一格视觉上比别的格子大一圈 */
   .strip path.live{animation:livePulse 1.9s ease-in-out infinite}
@@ -515,6 +515,7 @@ function layoutStrips() {
     svg.setAttribute("viewBox", `0 0 ${W} ${h}`);
     svg.style.height = (h / dpr) + "px";     // 行高 = 格子高度
     svg.setAttribute("shape-rendering", "geometricPrecision");
+    svg.style.setProperty("--cell-sw", String(2 * dpr));   // 描边 2 CSS px（viewBox=设备像素）
     svg.innerHTML = paths;
   });
 }
