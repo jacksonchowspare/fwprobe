@@ -302,12 +302,16 @@ class TestStaticPage(unittest.TestCase):
         self.assertIn("relayoutStrips();", self.src)
         self.assertNotIn(".cells{display:flex", self.src)   # 旧的 flex 格子实现已废弃
 
-    def test_strip_cells_are_bulged_squares(self):
-        """格子是「外凸弧边方格」：超椭圆 path + 抗锯齿；不能再退回直角 rect（用户嫌红绿视觉一大一小）"""
-        self.assertIn("CELL_SQUIRCLE", self.src)
+    def test_strip_cells_are_rounded_squares(self):
+        """格子是圆角竖方格（参考图 100% 实测 26×39）：圆角 path + 暗细描边；不再用外凸超椭圆，也不退回直角 rect"""
+        self.assertIn("CELL_H_RATIO = 1.5", self.src)
+        self.assertIn("CELL_R_RATIO = 0.36", self.src)
         self.assertIn("function cellPath(", self.src)
         self.assertIn('shape-rendering", "geometricPrecision', self.src)
-        # crispEdges 会把弧线切成阶梯；rect 是旧的直角实现
+        self.assertIn("--cell-edge", self.src)          # C 方案：压亮色膨胀的细暗描边
+        self.assertIn(".strip path{stroke:var(--cell-edge)", self.src)
+        self.assertNotIn("CELL_SQUIRCLE", self.src)
+        # crispEdges 会把圆角切成阶梯；rect 是旧的直角实现
         self.assertNotIn('"crispEdges"', self.src)
         self.assertNotIn("<rect x=", self.src)
 
